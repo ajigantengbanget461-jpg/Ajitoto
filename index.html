@@ -1,12 +1,54 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Halaman Pertama</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tentara 3D</title>
+<style>body{margin:0;overflow:hidden}button{position:fixed;bottom:30px;padding:14px 24px}</style>
 </head>
 <body>
-  <h1>Halo!</h1>
-  <p>Ini website pertama saya.</p>
+<button id="a" style="left:10px">Idle</button>
+<button id="b" style="left:120px">Walk</button>
+<button id="c" style="left:240px">Run</button>
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xaaaaaa);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 3));
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(1, 2, -3);
+camera.lookAt(0, 1, 0);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+let mixer, aktif;
+new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb', g => {
+  scene.add(g.scene);
+  mixer = new THREE.AnimationMixer(g.scene);
+  const main = nama => {
+    if (aktif) aktif.fadeOut(0.3);
+    aktif = mixer.clipAction(THREE.AnimationClip.findByName(g.animations, nama));
+    aktif.reset().fadeIn(0.3).play();
+  };
+  a.onclick = () => main('Idle');
+  b.onclick = () => main('Walk');
+  c.onclick = () => main('Run');
+  main('Walk');
+});
+
+const jam = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  if (mixer) mixer.update(jam.getDelta());
+  renderer.render(scene, camera);
+});
+</script>
 </body>
 </html>
