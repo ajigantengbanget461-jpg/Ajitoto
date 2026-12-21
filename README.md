@@ -1,0 +1,2 @@
+# Ajitoto
+Repo pertama saya.
